@@ -1,0 +1,19 @@
+version: "3.9"
+services:
+  api:
+    build: ./api
+    env_file: ./api/.env
+    # 不映射宿主机端口（宿主 8000 已被占用）；容器内对 web 可见
+    expose:
+      - "8000"
+    volumes:
+      - ./api/uploads:/app/uploads   # 持久化上传
+    restart: unless-stopped
+
+  web:
+    build: ./web
+    ports:
+      - "18080:80"                   # 对外暴露 18080（避开 80）
+    depends_on:
+      - api
+    restart: unless-stopped
